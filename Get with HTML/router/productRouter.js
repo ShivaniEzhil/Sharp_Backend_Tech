@@ -5,4 +5,6 @@ const productControl = require('../controller/productControl');
 
 router.get("/", productControl.getproduct)
 
+router.post("/", productControl.postProduct);
+
 module.exports = router;
