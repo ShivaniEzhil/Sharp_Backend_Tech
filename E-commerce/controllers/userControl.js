@@ -1,3 +1,5 @@
+const {sendErrorResponse} = require('../utils/response');
+
 const getUser = (req, res)=>{
     res.send("Fetching all users");
 }
@@ -7,8 +9,20 @@ const postUser = (req, res) =>{
 }
 
 const getUserbyId = (req, res) =>{
-    const id = parseInt(req.params.id)
-    res.send(`Fetching user with ID: ${id}`)
+    try{
+        const id = parseInt(req.params.id)
+
+        if(isNaN(id)){
+            const error = new Error('Invalid user ID')
+            error.statusCode = 400;
+            throw error
+        }
+
+        res.send(`Fetching user with ID: ${id}`)
+    }
+    catch(error){
+        sendErrorResponse(res, error);
+    }
 }
 
 module.exports = {
