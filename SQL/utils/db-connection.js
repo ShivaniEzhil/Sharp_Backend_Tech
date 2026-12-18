@@ -1,36 +1,64 @@
-const mysql = require('mysql2');
+const {Sequelize} = require('sequelize')
 
-const connection = mysql.createConnection({
+const sequelize = new Sequelize('testdb' ,'root', 'Shivani@05', {
     host: 'localhost',
-    user: 'root',
-    password: 'Shivani@05',
-    database: 'testdb'
-})
+    dialect: 'mysql'
+});
 
-connection.connect((err)=>{
-    if(err){
-        console.log(err);
-        return;
+
+(async () => {
+    try {
+        await sequelize.authenticate();
+        console.log("connection to the database has been created");
     }
+    catch(err){
+        console.log(err);
+    }
+})();
 
-    console.log("connection has been created");
 
-    const createQuery = `create table IF NOT EXISTS Students (
-        student_id INT AUTO_INCREMENT PRIMARY KEY,
-        Name VARCHAR(20),
-        Email VARCHAR(50),
-        Age int
-    )`
+module.exports = sequelize;
 
-    connection.execute(createQuery, (err) =>{
-        if(err){
-            console.log(err);
-            connection.end();
-            return;
-        }
 
-        console.log('Table is created')
-    })
-})
 
-module.exports = connection;
+
+
+
+
+
+// const mysql = require('mysql2');
+
+// const connection = mysql.createConnection({
+//     host: 'localhost',
+//     user: 'root',
+//     password: 'Shivani@05',
+//     database: 'testdb'
+// })
+
+// connection.connect((err)=>{
+//     if(err){
+//         console.log(err);
+//         return;
+//     }
+
+//     console.log("connection has been created");
+
+//     const createQuery = `create table IF NOT EXISTS Students (
+//         student_id INT AUTO_INCREMENT PRIMARY KEY,
+//         Name VARCHAR(20),
+//         Email VARCHAR(50),
+//         Age int
+//     )`
+
+//     connection.execute(createQuery, (err) =>{
+//         if(err){
+//             console.log(err);
+//             connection.end();
+//             return;
+//         }
+
+//         console.log('Table is created')
+//     })
+// })
+
+// module.exports = connection;
