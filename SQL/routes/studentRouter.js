@@ -3,10 +3,14 @@ const router = express.Router();
 
 const studentControl = require('../controller/studentController');
 
-router.post('/add', studentControl.addEntries);
+router.post('/', studentControl.addEntries);
 
-router.put('/update/:id', studentControl.updateEntries);
+router.put('/:id', studentControl.updateEntries);
 
-router.delete('/delete/:id', studentControl.deleteEntries);
+router.delete('/:id', studentControl.deleteEntries);
+
+router.get('/', studentControl.getEntries);
+
+router.get('/:id', studentControl.getIdEntries);
 
 module.exports = router;

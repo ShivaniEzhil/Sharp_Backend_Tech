@@ -18,7 +18,8 @@ connection.connect((err)=>{
     const createQuery = `create table IF NOT EXISTS Students (
         student_id INT AUTO_INCREMENT PRIMARY KEY,
         Name VARCHAR(20),
-        Email VARCHAR(20)
+        Email VARCHAR(50),
+        Age int
     )`
 
     connection.execute(createQuery, (err) =>{

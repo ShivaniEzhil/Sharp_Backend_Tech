@@ -7,10 +7,6 @@ const app = express();
 
 app.use(express.json());
 
-app.get('/',(req, res)=>{
-    res.send("Hello world");
-})
-
 app.use('/students', studentRoute);
 
 app.listen(3000, (err)=>{
