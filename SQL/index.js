@@ -11,7 +11,7 @@ app.use(express.json());
 
 app.use('/students', studentRoute);
 
-db.sync({force: true})
+db.sync()
     .then(()=>{
         app.listen(3000, (err)=>{
             console.log("Server is running");

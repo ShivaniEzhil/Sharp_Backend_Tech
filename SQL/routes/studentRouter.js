@@ -9,8 +9,8 @@ router.put('/:id', studentControl.updateEntries);
 
 router.delete('/:id', studentControl.deleteEntries);
 
-router.get('/', studentControl.getEntries);
+// router.get('/', studentControl.getEntries);
 
-router.get('/:id', studentControl.getIdEntries);
+// router.get('/:id', studentControl.getIdEntries);
 
 module.exports = router;
