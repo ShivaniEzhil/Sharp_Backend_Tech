@@ -5,11 +5,9 @@ const db = require('./utils/db-connection');
 
 const userRouter = require('./routers/UserRouter');
 const busRouter = require('./routers/busRouter');
+const bookingRouter = require('./routers/bookingRouter');
 
-const userModel = require('./models/userModels');
-const busModel = require('./models/Bus');
-const bookingModel = require('./models/booking');
-const paymentModel = require('./models/payment');
+require('./models');
 
 app.use(express.json());
 
@@ -17,7 +15,9 @@ app.use('/users', userRouter);
 
 app.use('/buses', busRouter);
 
-db.sync()
+app.use('/bookings', bookingRouter);
+
+db.sync({ alter: true })
     .then(()=>{
         app.listen(3000, (err)=>{
             console.log("Server is running");

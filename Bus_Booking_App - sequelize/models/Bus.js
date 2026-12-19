@@ -8,7 +8,7 @@ const Bus = sequelize.define("Bus", {
         autoIncrement: true
     },
     busNumber: {
-        type: DataTypes.INTEGER
+        type: DataTypes.STRING
     },
     totalSeats: {
         type: DataTypes.INTEGER
