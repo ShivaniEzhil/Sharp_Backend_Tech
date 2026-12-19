@@ -3,7 +3,7 @@ const db = require('./utils/db-connection');
 
 const studentRoute = require('./routes/studentRouter');
 
-const studentModel = require('./models/students');
+require('./models');
 
 const app = express();
 
@@ -11,7 +11,7 @@ app.use(express.json());
 
 app.use('/students', studentRoute);
 
-db.sync()
+db.sync({ alter: true })
     .then(()=>{
         app.listen(3000, (err)=>{
             console.log("Server is running");
