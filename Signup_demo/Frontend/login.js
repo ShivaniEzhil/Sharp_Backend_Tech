@@ -20,6 +20,8 @@ form.addEventListener('submit', async (event) => {
 
         console.log(response.data.message);
 
+        window.location.href = './tracker.html';
+
     } catch (error) {
         alert("Login failed");
         console.log(error.message);

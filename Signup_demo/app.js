@@ -3,12 +3,15 @@ const app = express();
 const cors = require('cors');
 const db = require('./utils/db-connection');
 const signupRouter = require('./router/userRouter');
+const expenseRouter = require('./router/expenseRouter');
 
 app.use(express.json());
 
 app.use(cors());
 
 app.use('/users', signupRouter);
+
+app.use('/expenses', expenseRouter);
 
 
 db.sync({ alter: true })

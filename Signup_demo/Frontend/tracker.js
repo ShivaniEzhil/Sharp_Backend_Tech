@@ -1,0 +1,117 @@
+const amountInput = document.getElementById('expenseAmount');
+const descriptionInput = document.getElementById('description');
+const categoryInput = document.getElementById('category');
+
+const addButton = document.getElementById('addExpense');
+const ul = document.getElementById('expenseList');
+
+const API = "http://localhost:3000/expenses";
+
+let expenses = [];
+let editExpenseId = null;
+
+
+async function displayExpenses() {
+    try {
+        const response = await axios.get(API);
+
+        expenses = response.data.expense;
+
+        ul.innerHTML = '';
+
+        expenses.forEach((expense) => {
+            const li = document.createElement('li');
+
+            li.textContent = `₹ ${expense.expenseAmount} - ${expense.Description} - ${expense.Category}`;
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.textContent = 'Delete';
+            deleteBtn.className = 'delete-btn';
+
+            deleteBtn.addEventListener('click', async () => {
+                try {
+                    await axios.delete(`${API}/${expense.id}`);
+
+                    if (editExpenseId === expense.id) {
+                        editExpenseId = null;
+
+                        amountInput.value = '';
+                        descriptionInput.value = '';
+                        categoryInput.value = '';
+                    }
+
+                    await displayExpenses();
+                } catch (error) {
+                    console.log(error);
+                }
+            });
+
+            li.appendChild(deleteBtn);
+
+            const editBtn = document.createElement('button');
+            editBtn.textContent = 'Edit';
+            editBtn.className = 'edit-btn';
+
+            editBtn.addEventListener('click', () => {
+
+                editExpenseId = expense.id;
+
+                amountInput.value = expense.expenseAmount;
+                descriptionInput.value = expense.Description;
+                categoryInput.value = expense.Category;
+            });
+
+            li.appendChild(editBtn);
+
+            ul.appendChild(li);
+        });
+    } catch (error) {
+        console.log(error);
+    }
+}
+
+
+addButton.addEventListener('click', async (event) => {
+
+    event.preventDefault();
+
+    const expenseAmount = Number(amountInput.value);
+    const Description = descriptionInput.value.trim();
+    const Category = categoryInput.value;
+
+    if (!expenseAmount || expenseAmount < 0 || !Description) {
+        alert('Please enter a valid amount and description');
+        return;
+    }
+
+    const expenseData = {
+        expenseAmount,
+        Description,
+        Category
+    };
+
+    try {
+        if (editExpenseId) {
+            await axios.put(`${API}/${editExpenseId}`, expenseData);
+
+            editExpenseId = null;
+
+            addButton.textContent = 'Add Expense';
+        } else {
+            await axios.post(API, expenseData);
+
+        }
+
+        amountInput.value = '';
+        descriptionInput.value = '';
+        categoryInput.value = 'personal';
+
+        displayExpenses();
+
+    } catch (error) {
+        console.log(error);
+    }
+
+});
+
+displayExpenses();

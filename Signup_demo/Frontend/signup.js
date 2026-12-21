@@ -25,6 +25,8 @@ form.addEventListener('submit', async (event)=>{
 
         console.log(postResponse.data.message);
 
+        window.location.href = './tracker.html';
+
         Name.value = '';
         Email.value = '';
         Password.value = '';
