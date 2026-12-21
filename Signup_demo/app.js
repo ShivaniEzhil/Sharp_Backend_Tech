@@ -2,13 +2,13 @@ const express = require('express');
 const app = express();
 const cors = require('cors');
 const db = require('./utils/db-connection');
-const signupRouter = require('./router/signupRouter');
+const signupRouter = require('./router/userRouter');
 
 app.use(express.json());
 
 app.use(cors());
 
-app.use('/users', signupRouter);
+app.use('/users', userRouter);
 
 
 db.sync({ alter: true })

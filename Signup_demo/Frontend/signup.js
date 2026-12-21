@@ -20,9 +20,13 @@ form.addEventListener('submit', async (event)=>{
         }
 
         const postResponse = await axios.post(API, dataValue);
+
+        alert("signed up successfully!");
+
         console.log(postResponse.data.message);
     }
     catch(error){
+        alert("signup failed");
         console.log(error.message);
     }
 })
