@@ -1,4 +1,5 @@
 const signupModel = require('../models/signup');
+const bcrypt = require('bcrypt');
 
 const addLogin = async(req, res) => {
     try {
@@ -15,9 +16,14 @@ const addLogin = async(req, res) => {
             })
         }
 
-        if (userLogin.password !== password) {
+        const isPasswordCorrect = await bcrypt.compare(
+            password,
+            userLogin.password
+        );
+
+        if (!isPasswordCorrect) {
             return res.status(401).json({
-                message: "Invalid Password"
+                message: "Invalid password"
             });
         }
 

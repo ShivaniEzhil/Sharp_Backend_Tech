@@ -1,12 +1,16 @@
 const signupModel = require('../models/signup');
+const bcrypt = require('bcrypt');
 
 const addSignup = async(req, res) => {
     try {
         const {name, email, password} = req.body;
+
+        const hashedPassword = await bcrypt.hash(password, 10);
+
         const signUp = await signupModel.create({
             name: name, 
             email: email,
-            password: password
+            password: hashedPassword
         })
 
         res.status(201).json({

@@ -24,6 +24,10 @@ form.addEventListener('submit', async (event)=>{
         alert("signed up successfully!");
 
         console.log(postResponse.data.message);
+
+        Name.value = '';
+        Email.value = '';
+        Password.value = '';
     }
     catch(error){
         alert("signup failed");
