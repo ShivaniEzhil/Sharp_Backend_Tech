@@ -128,13 +128,15 @@ addButton.addEventListener('click', async (event) => {
 
 displayExpenses();
 
+
+
 membershipPremium.addEventListener('click', async () => {
     try {
         const response = await axios.post(ORDER_API, {});
 
-        console.log('Order response:', response.data);
-
         const paymentSessionId = response.data.paymentSessionId;
+
+        localStorage.setItem('pendingOrderId', response.data.orderId);
 
         const cashfree = Cashfree({
             mode: 'sandbox'
@@ -151,20 +153,12 @@ membershipPremium.addEventListener('click', async () => {
     }
 });
 
-async function verifyPayment() {
-    const urlParams = new URLSearchParams(window.location.search);
-    const orderId = urlParams.get('order_id');
 
-    if (!orderId) {
-        return;
-    }
-
+async function verifyOrder(orderId) {
     try {
         const response = await axios.post(
             'http://localhost:3000/orders/verify-payment',
-            {
-                orderId: orderId
-            }
+            { orderId }
         );
 
         if (response.data.status === 'SUCCESSFUL') {
@@ -174,16 +168,63 @@ async function verifyPayment() {
             alert('TRANSACTION FAILED');
         } 
         else {
-            alert('Payment is still pending. Please check again.');
+            alert('Payment is still pending');
         }
 
     } catch (error) {
         console.log(error.response?.data || error.message);
         alert('Unable to verify payment');
     }
-
-    // Remove order_id from the URL
-    window.history.replaceState({}, document.title, window.location.pathname);
 }
 
-verifyPayment();
+
+async function verifyPayment() {
+
+    const urlParams = new URLSearchParams(window.location.search);
+
+    // Get order ID from URL or localStorage
+    const orderId = urlParams.get('order_id') ||
+                    localStorage.getItem('pendingOrderId');
+
+    if (!orderId) {
+        return;
+    }
+
+    try {
+        const response = await axios.post(
+            'http://localhost:3000/orders/verify-payment',
+            { orderId }
+        );
+
+        if (response.data.status === 'SUCCESSFUL') {
+
+            alert('Transaction successful');
+
+            localStorage.removeItem('pendingOrderId');
+
+        } else if (response.data.status === 'FAILED') {
+
+            alert('TRANSACTION FAILED');
+
+            localStorage.removeItem('pendingOrderId');
+
+        } else {
+
+            alert('Payment is still pending. Please check again.');
+        }
+
+    } catch (error) {
+
+        console.log(error.response?.data || error.message);
+
+        alert('Unable to verify payment');
+    }
+
+    window.history.replaceState(
+        {},
+        document.title,
+        window.location.pathname
+    );
+}
+
+window.addEventListener('pageshow', verifyPayment);

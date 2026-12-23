@@ -21,7 +21,7 @@ const createOrder = async (req, res) => {
             },
 
             order_meta: {
-                return_url: `http://127.0.0.1:5500/Frontend/tracker.html?order_id=${orderId}&payment_status={payment_status}`
+                return_url: `http://127.0.0.1:5500/Frontend/tracker.html?order_id=${orderId}`
             }
         };
 
@@ -79,9 +79,11 @@ const verifyPayment = async (req, res) => {
 
             const user = await SignUp.findByPk(req.user.id);
 
-            await user.update({
-                isPremium: true
-            });
+            if (user) {
+                await user.update({
+                    isPremium: true
+                });
+            }
 
             return res.status(200).json({
                 message: "Transaction successful",
@@ -116,7 +118,7 @@ const verifyPayment = async (req, res) => {
             });
         }
 
-        if (allFailed && !hasPending) {
+        if (allFailed && !hasPending && order.status !== 'SUCCESSFUL') {
             await order.update({
                 status: 'FAILED'
             });
