@@ -5,7 +5,7 @@ const getExpense = async (req, res) => {
     try {
         const expense = await Expense.findAll({
             where: {
-                userId: req.user.id
+                signupTableId: req.user.id
             }
         });
         res.status(200).json({
@@ -24,7 +24,7 @@ const getExpenseById = async (req, res) => {
         const expense = await Expense.findOne({
             where: {
                 id: id,
-                userId: req.user.id
+                signupTableId: req.user.id
             }
         });
         
@@ -50,7 +50,7 @@ const postExpense = async (req, res) => {
             expenseAmount: expenseAmount,
             Description: Description,
             Category: Category,
-            userId: req.user.id
+            signupTableId: req.user.id
         })
 
         res.status(201).json({message: `Create expense: ${expense.expenseAmount} successfully`});
@@ -68,7 +68,7 @@ const updateExpense = async (req, res) => {
         const expense = await Expense.findOne({
             where: {
                 id: id,
-                userId: req.user.id
+                signupTableId: req.user.id
             }
         });
 
@@ -98,7 +98,7 @@ const deleteExpense = async (req, res) => {
         const expense = await Expense.destroy({
             where:{
                 id: id,
-                userId: req.user.id
+                signupTableId: req.user.id
             }
         })
 

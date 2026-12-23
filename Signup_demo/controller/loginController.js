@@ -32,7 +32,8 @@ const addLogin = async(req, res) => {
 
         res.status(201).json({
             message: "created successfully",
-            userLogin: userLogin
+            token: token,
+            userId: userLogin.id
         })
     } catch (error) {
         res.status(500).json({

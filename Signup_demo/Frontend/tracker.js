@@ -13,11 +13,12 @@ let editExpenseId = null;
 const token = localStorage.getItem('token');
 
 if (!token) {
+    alert("Please login first");
     window.location.href = './login.html';
+}else{
+    axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
 }
 
-// Send token with every Axios request
-axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
 
 async function displayExpenses() {
     try {

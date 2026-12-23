@@ -18,7 +18,8 @@ const addSignup = async(req, res) => {
 
         res.status(201).json({
             message: "created successfully",
-            signup: signUp
+            token: token,
+            userId: signUp.id
         })
     } catch (error) {
         res.status(500).json({

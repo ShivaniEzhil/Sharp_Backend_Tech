@@ -19,6 +19,8 @@ form.addEventListener('submit', async (event) => {
         localStorage.setItem('token', response.data.token);
         localStorage.setItem('userId', response.data.userId);
 
+        console.log("Token:", localStorage.getItem('token'));
+        
         alert("Logged in successfully!");
 
         console.log(response.data.message);

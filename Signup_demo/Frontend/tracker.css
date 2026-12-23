@@ -15,8 +15,10 @@ body {
 
 
 .header {
+    position: relative;
     text-align: center;
     margin-bottom: 35px;
+    padding: 15px 0;
 }
 
 .header h1 {
@@ -136,4 +138,24 @@ form select:focus {
 
 .delete-btn {
     background: #e05260;
+}
+
+#membershipPremium {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 14px 25px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    border-radius: 25px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+#membershipPremium:hover {
+    opacity: 0.9;
+    transform: translateY(-2px);
 }
