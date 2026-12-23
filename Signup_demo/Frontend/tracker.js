@@ -19,6 +19,9 @@ if (!token) {
     axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
 }
 
+const membershipPremium = document.getElementById('membershipPremium');
+
+const ORDER_API = 'http://localhost:3000/orders/create-order';
 
 async function displayExpenses() {
     try {
@@ -124,3 +127,63 @@ addButton.addEventListener('click', async (event) => {
 });
 
 displayExpenses();
+
+membershipPremium.addEventListener('click', async () => {
+    try {
+        const response = await axios.post(ORDER_API, {});
+
+        console.log('Order response:', response.data);
+
+        const paymentSessionId = response.data.paymentSessionId;
+
+        const cashfree = Cashfree({
+            mode: 'sandbox'
+        });
+
+        cashfree.checkout({
+            paymentSessionId: paymentSessionId,
+            redirectTarget: '_self'
+        });
+
+    } catch (error) {
+        console.log(error.response?.data || error.message);
+        alert('Unable to create order');
+    }
+});
+
+async function verifyPayment() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const orderId = urlParams.get('order_id');
+
+    if (!orderId) {
+        return;
+    }
+
+    try {
+        const response = await axios.post(
+            'http://localhost:3000/orders/verify-payment',
+            {
+                orderId: orderId
+            }
+        );
+
+        if (response.data.status === 'SUCCESSFUL') {
+            alert('Transaction successful');
+        } 
+        else if (response.data.status === 'FAILED') {
+            alert('TRANSACTION FAILED');
+        } 
+        else {
+            alert('Payment is still pending. Please check again.');
+        }
+
+    } catch (error) {
+        console.log(error.response?.data || error.message);
+        alert('Unable to verify payment');
+    }
+
+    // Remove order_id from the URL
+    window.history.replaceState({}, document.title, window.location.pathname);
+}
+
+verifyPayment();

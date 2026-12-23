@@ -10,7 +10,7 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    background: linear-gradient(135deg, lightpink, #764ba2);
+    background: linear-gradient(135deg, powderblue, #7B68EE, purple);
 }
 
 #signUpForm, #loginForm {

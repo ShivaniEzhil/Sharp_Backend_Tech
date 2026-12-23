@@ -1,9 +1,12 @@
+//require('dotenv').config();
+
 const express = require('express');
 const app = express();
 const cors = require('cors');
 const db = require('./utils/db-connection');
 const signupRouter = require('./router/userRouter');
 const expenseRouter = require('./router/expenseRouter');
+const orderRouter = require('./router/orderRouter');
 
 app.use(express.json());
 
@@ -14,6 +17,8 @@ require('./models');
 app.use('/users', signupRouter);
 
 app.use('/expenses', expenseRouter);
+
+app.use('/orders', orderRouter);
 
 
 db.sync({ alter: true })
