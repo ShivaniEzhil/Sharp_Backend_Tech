@@ -3,7 +3,11 @@ const Expense = require('../models/expense');
 
 const getExpense = async (req, res) => {
     try {
-       const expense = await Expense.findAll()
+        const expense = await Expense.findAll({
+            where: {
+                userId: req.user.id
+            }
+        });
         res.status(200).json({
             expense: expense
         });
@@ -17,7 +21,12 @@ const getExpense = async (req, res) => {
 const getExpenseById = async (req, res) => {
     try {
         const id = req.params.id;
-        const expense = await Expense.findByPk(id);
+        const expense = await Expense.findOne({
+            where: {
+                id: id,
+                userId: req.user.id
+            }
+        });
         
         if(!expense){
             res.status(404).json({message: "Expense not Found"})
@@ -40,7 +49,8 @@ const postExpense = async (req, res) => {
         const expense = await Expense.create({
             expenseAmount: expenseAmount,
             Description: Description,
-            Category: Category
+            Category: Category,
+            userId: req.user.id
         })
 
         res.status(201).json({message: `Create expense: ${expense.expenseAmount} successfully`});
@@ -55,7 +65,12 @@ const updateExpense = async (req, res) => {
     try {
         const {expenseAmount, Description, Category} = req.body;
         const id = req.params.id;
-        const expense = await Expense.findByPk(id);
+        const expense = await Expense.findOne({
+            where: {
+                id: id,
+                userId: req.user.id
+            }
+        });
 
         if(!expense){
             res.status(404).json({message: "expense not found"})
@@ -82,7 +97,8 @@ const deleteExpense = async (req, res) => {
         const id = req.params.id;
         const expense = await Expense.destroy({
             where:{
-                id: id
+                id: id,
+                userId: req.user.id
             }
         })
 

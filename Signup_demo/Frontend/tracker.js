@@ -10,6 +10,14 @@ const API = "http://localhost:3000/expenses";
 let expenses = [];
 let editExpenseId = null;
 
+const token = localStorage.getItem('token');
+
+if (!token) {
+    window.location.href = './login.html';
+}
+
+// Send token with every Axios request
+axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
 
 async function displayExpenses() {
     try {

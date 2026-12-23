@@ -9,6 +9,8 @@ app.use(express.json());
 
 app.use(cors());
 
+require('./models');
+
 app.use('/users', signupRouter);
 
 app.use('/expenses', expenseRouter);

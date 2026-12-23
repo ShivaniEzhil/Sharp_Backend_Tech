@@ -1,5 +1,6 @@
 const signupModel = require('../models/signup');
 const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
 
 const addLogin = async(req, res) => {
     try {
@@ -26,6 +27,8 @@ const addLogin = async(req, res) => {
                 message: "Invalid password"
             });
         }
+
+        const token = jwt.sign({ id: userLogin.id }, 'mysecretkey', { expiresIn: '1h' });
 
         res.status(201).json({
             message: "created successfully",

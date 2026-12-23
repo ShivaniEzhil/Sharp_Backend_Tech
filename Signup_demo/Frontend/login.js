@@ -16,6 +16,9 @@ form.addEventListener('submit', async (event) => {
 
         const response = await axios.post(API, dataValue);
 
+        localStorage.setItem('token', response.data.token);
+        localStorage.setItem('userId', response.data.userId);
+
         alert("Logged in successfully!");
 
         console.log(response.data.message);
