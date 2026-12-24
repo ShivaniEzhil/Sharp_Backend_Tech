@@ -1,5 +1,6 @@
 const Expense = require('../models/expense');
-
+const SignUp = require('../models/signup');
+const sequelize = require('../utils/db-connection');
 
 const getExpense = async (req, res) => {
     try {
@@ -8,111 +9,197 @@ const getExpense = async (req, res) => {
                 signupTableId: req.user.id
             }
         });
+
         res.status(200).json({
             expense: expense
         });
+
     } catch (error) {
         res.status(500).json({
             message: error.message
         });
     }
-}
+};
+
 
 const getExpenseById = async (req, res) => {
     try {
         const id = req.params.id;
+
         const expense = await Expense.findOne({
             where: {
                 id: id,
                 signupTableId: req.user.id
             }
         });
-        
-        if(!expense){
-            res.status(404).json({message: "Expense not Found"})
-            return;
+
+        if (!expense) {
+            return res.status(404).json({
+                message: "Expense not Found"
+            });
         }
 
         res.status(200).json({
             expense: expense
         });
+
     } catch (error) {
         res.status(500).json({
             message: error.message
         });
     }
-} 
+};
+
 
 const postExpense = async (req, res) => {
     try {
-        const {expenseAmount, Description, Category} = req.body;
-        const expense = await Expense.create({
-            expenseAmount: expenseAmount,
-            Description: Description,
-            Category: Category,
-            signupTableId: req.user.id
-        })
+        const { expenseAmount, Description, Category } = req.body;
 
-        res.status(201).json({message: `Create expense: ${expense.expenseAmount} successfully`});
+        await sequelize.transaction(async (transaction) => {
+
+            const expense = await Expense.create({
+                expenseAmount,
+                Description,
+                Category,
+                signupTableId: req.user.id
+            }, { transaction });
+
+            await SignUp.increment(
+                { totalExpense: expenseAmount },
+                {
+                    where: {
+                        id: req.user.id
+                    },
+                    transaction
+                }
+            );
+
+        });
+
+        res.status(201).json({
+            message: "Expense created successfully"
+        });
+
     } catch (error) {
         res.status(500).json({
             message: error.message
         });
     }
-}
+};
+
 
 const updateExpense = async (req, res) => {
     try {
-        const {expenseAmount, Description, Category} = req.body;
+        const { expenseAmount, Description, Category } = req.body;
         const id = req.params.id;
-        const expense = await Expense.findOne({
-            where: {
-                id: id,
-                signupTableId: req.user.id
+
+        await sequelize.transaction(async (transaction) => {
+
+            const expense = await Expense.findOne({
+                where: {
+                    id: id,
+                    signupTableId: req.user.id
+                },
+                transaction,
+                lock: transaction.LOCK.UPDATE
+            });
+
+            if (!expense) {
+                const error = new Error("Expense not found");
+                error.statusCode = 404;
+                throw error;
             }
+
+            const oldAmount = Number(expense.expenseAmount);
+            const newAmount = Number(expenseAmount);
+
+            const difference = newAmount - oldAmount;
+
+            if (difference > 0) {
+                await SignUp.increment(
+                    { totalExpense: difference },
+                    {
+                        where: { id: req.user.id },
+                        transaction
+                    }
+                );
+            } 
+            else if (difference < 0) {
+                await SignUp.decrement(
+                    { totalExpense: Math.abs(difference) },
+                    {
+                        where: { id: req.user.id },
+                        transaction
+                    }
+                );
+            }
+
+            expense.expenseAmount = expenseAmount;
+            expense.Description = Description;
+            expense.Category = Category;
+
+            await expense.save({ transaction });
+
         });
-
-        if(!expense){
-            res.status(404).json({message: "expense not found"})
-            return;
-        }
-
-        expense.expenseAmount = expenseAmount;
-        expense.Description = Description;
-        expense.Category = Category;
-        await expense.save();
 
         res.status(200).json({
-            expense: expense
+            message: "Expense updated successfully"
         });
+
     } catch (error) {
-        res.status(500).json({
+        res.status(error.statusCode || 500).json({
             message: error.message
         });
     }
-}
+};
+
 
 const deleteExpense = async (req, res) => {
     try {
         const id = req.params.id;
-        const expense = await Expense.destroy({
-            where:{
-                id: id,
-                signupTableId: req.user.id
-            }
-        })
 
-        if(!expense){
-            res.status(404).json({message: "expense not found"});
-            return;
-        }
-        res.status(200).json({message: "expense deleted Successfully"});
+        await sequelize.transaction(async (transaction) => {
+
+            const expense = await Expense.findOne({
+                where: {
+                    id: id,
+                    signupTableId: req.user.id
+                },
+                transaction,
+                lock: transaction.LOCK.UPDATE
+            });
+
+            if (!expense) {
+                const error = new Error("Expense not found");
+                error.statusCode = 404;
+                throw error;
+            }
+
+            await SignUp.decrement(
+                { totalExpense: expense.expenseAmount },
+                {
+                    where: {
+                        id: req.user.id
+                    },
+                    transaction
+                }
+            );
+
+            await expense.destroy({ transaction });
+
+        });
+
+        res.status(200).json({
+            message: "Expense deleted successfully"
+        });
+
     } catch (error) {
-        res.status(500).json({
+        res.status(error.statusCode || 500).json({
             message: error.message
         });
     }
-}
+};
+
 
 module.exports = {
     getExpense,
@@ -120,4 +207,4 @@ module.exports = {
     postExpense,
     updateExpense,
     deleteExpense
-}
+};

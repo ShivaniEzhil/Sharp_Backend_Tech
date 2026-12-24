@@ -27,19 +27,8 @@ const showLeaderBoard = async (req, res) => {
         // );
 
         const leaderboard = await SignUp.findAll({
-            attributes: [
-                'name',
-                [fn('SUM', col('expenses.expenseAmount')), 'totalAmount']
-            ],
-            include: [
-                {
-                    model: Expense,
-                    attributes: [],
-                    required: true
-                }
-            ],
-            group: ['signupTable.id', 'signupTable.name'],
-            order: [[literal('totalAmount'), 'DESC']],
+            attributes: ['name', 'totalExpense'],
+            order: [['totalExpense', 'DESC']],
             raw: true
         });
 
