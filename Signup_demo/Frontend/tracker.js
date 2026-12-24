@@ -243,8 +243,10 @@ async function checkPremiumStatus() {
 
         if (response.data.user.isPremium) {
             premiumMessage.style.display = 'block';
+            membershipPremium.style.display = 'none';
         } else {
             premiumMessage.style.display = 'none';
+            membershipPremium.style.display = 'block';
         }
 
     } catch (error) {
