@@ -29,6 +29,30 @@ const addSignup = async(req, res) => {
     }
 }
 
+const getUserProfile = async (req, res) => {
+    try {
+        const user = await signupModel.findByPk(req.user.id, {
+            attributes: ['id', 'name', 'email', 'isPremium']
+        });
+
+        if (!user) {
+            return res.status(404).json({
+                message: 'User not found'
+            });
+        }
+
+        res.status(200).json({
+            user: user
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        });
+    }
+};
+
 module.exports = {
-    addSignup
+    addSignup,
+    getUserProfile
 }

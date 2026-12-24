@@ -2,6 +2,12 @@ const amountInput = document.getElementById('expenseAmount');
 const descriptionInput = document.getElementById('description');
 const categoryInput = document.getElementById('category');
 
+const premiumMessage = document.getElementById('premiumMessage');
+
+const leaderboardBtn = document.getElementById('leaderboardBtn');
+const leaderboardSection = document.getElementById('leaderboardSection');
+const leaderboardList = document.getElementById('leaderboardList');
+
 const addButton = document.getElementById('addExpense');
 const ul = document.getElementById('expenseList');
 
@@ -202,6 +208,8 @@ async function verifyPayment() {
 
             localStorage.removeItem('pendingOrderId');
 
+            await checkPremiumStatus();
+
         } else if (response.data.status === 'FAILED') {
 
             alert('TRANSACTION FAILED');
@@ -228,3 +236,46 @@ async function verifyPayment() {
 }
 
 window.addEventListener('pageshow', verifyPayment);
+
+async function checkPremiumStatus() {
+    try {
+        const response = await axios.get('http://localhost:3000/users/profile');
+
+        if (response.data.user.isPremium) {
+            premiumMessage.style.display = 'block';
+        } else {
+            premiumMessage.style.display = 'none';
+        }
+
+    } catch (error) {
+        console.log(error.response?.data || error.message);
+    }
+}
+checkPremiumStatus();
+
+leaderboardBtn.addEventListener('click', async()=>{
+    try {
+        const response = await axios.get('http://localhost:3000/premium/showleaderboard');
+
+        const leaderboard = response.data.leaderboard;
+        leaderboardList.innerHTML = '';
+
+        if (leaderboard.length === 0) {
+            leaderboardList.innerHTML = '<li>No expenses found.</li>';
+        } 
+        else {
+            leaderboard.forEach((user, index) => {
+                const li = document.createElement('li');
+
+                li.textContent = `${index + 1}. ${user.name} - ₹${Number(user.totalAmount).toFixed(2)}`;
+
+                leaderboardList.appendChild(li);
+            });
+        }
+
+        leaderboardSection.style.display = 'block';
+    } catch (error) {
+        console.log(error.response?.data || error.message);
+        alert('Unable to load leaderboard');
+    }
+})

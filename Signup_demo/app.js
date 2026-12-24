@@ -7,6 +7,7 @@ const db = require('./utils/db-connection');
 const signupRouter = require('./router/userRouter');
 const expenseRouter = require('./router/expenseRouter');
 const orderRouter = require('./router/orderRouter');
+const premiumRouter = require('./router/premiumRouter');
 
 app.use(express.json());
 
@@ -20,6 +21,7 @@ app.use('/expenses', expenseRouter);
 
 app.use('/orders', orderRouter);
 
+app.use('/premium', premiumRouter);
 
 db.sync({ alter: true })
     .then(()=>{

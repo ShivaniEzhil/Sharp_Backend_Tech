@@ -7,11 +7,20 @@
 </head>
 
 <body>
-
     <div class="header">
         <h1>Expense Tracker</h1>
         <p>Manage your expenses easily</p>
         <button id="membershipPremium">Buy Premium Membership</button>
+    </div>
+
+    <div id="premiumMessage" style="display: none;">
+        <h2>You are a premium user now</h2>
+        <button id="leaderboardBtn">Check LeaderBoard</button>
+    </div>
+
+    <div id="leaderboardSection" style="display: none;">
+        <h2>Expense Leaderboard</h2>
+        <ol id="leaderboardList"></ol>
     </div>
 
     <div class="dashboard">
