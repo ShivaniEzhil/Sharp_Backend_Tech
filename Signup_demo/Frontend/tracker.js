@@ -295,7 +295,7 @@ leaderboardBtn.addEventListener('click', async()=>{
             leaderboard.forEach((user, index) => {
                 const li = document.createElement('li');
 
-                li.textContent = `${index + 1}. ${user.name} - ₹${Number(user.totalExpense).toFixed(2)}`;
+                li.textContent = `${user.name} - ₹${Number(user.totalExpense).toFixed(2)}`;
 
                 leaderboardList.appendChild(li);
             });
