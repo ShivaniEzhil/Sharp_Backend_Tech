@@ -1,8 +1,8 @@
 const amountInput = document.getElementById('expenseAmount');
-const descriptionInput = document.getElementById('description');
 const categoryInput = document.getElementById('category');
 
 const premiumMessage = document.getElementById('premiumMessage');
+const membershipPremium = document.getElementById('membershipPremium');
 
 const leaderboardBtn = document.getElementById('leaderboardBtn');
 const leaderboardSection = document.getElementById('leaderboardSection');
@@ -10,6 +10,34 @@ const leaderboardList = document.getElementById('leaderboardList');
 
 const addButton = document.getElementById('addExpense');
 const ul = document.getElementById('expenseList');
+
+//AI Category
+const descriptionInput = document.getElementById('description');
+descriptionInput.addEventListener('change', async () => {
+    const description = descriptionInput.value.trim();
+
+    if (!description) {
+        return;
+    }
+
+    try {
+        const response = await axios.post('http://localhost:3000/ai/suggest-category',
+            {
+                description: description
+            }
+        );
+
+        categoryInput.value = response.data.category;
+
+        console.log("AI suggested category:", response.data.category);
+
+    } catch (error) {
+        console.log(
+            "Category suggestion failed:",
+            error.response?.data || error.message
+        );
+    }
+});
 
 const API = "http://localhost:3000/expenses";
 
@@ -24,8 +52,6 @@ if (!token) {
 }else{
     axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
 }
-
-const membershipPremium = document.getElementById('membershipPremium');
 
 const ORDER_API = 'http://localhost:3000/orders/create-order';
 

@@ -1,0 +1,47 @@
+const { suggestCategory } = require('../services/geminiServices');
+
+const getCategory = async (req, res) => {
+    try {
+        const { description } = req.body;
+
+        if (!description || !description.trim()) {
+            return res.status(400).json({
+                message: 'Expense description is required'
+            });
+        }
+
+        const category = await suggestCategory(description.trim());
+
+        const allowedCategories = [
+            'Food',
+            'Utilities',
+            'Transportation',
+            'Entertainment',
+            'Personal',
+            'Family',
+            'Work',
+            'Other'
+        ];
+
+        if (!allowedCategories.includes(category)) {
+            return res.status(500).json({
+                message: 'AI returned an invalid category'
+            });
+        }
+
+        res.status(200).json({
+            category: category
+        });
+
+    } catch (error) {
+        console.log(error);
+
+        res.status(500).json({
+            message: error.message
+        });
+    }
+};
+
+module.exports = {
+    getCategory
+};

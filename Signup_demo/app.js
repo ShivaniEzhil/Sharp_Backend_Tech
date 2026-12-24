@@ -1,13 +1,16 @@
-//require('dotenv').config();
+require('dotenv').config();
 
 const express = require('express');
 const app = express();
+
 const cors = require('cors');
 const db = require('./utils/db-connection');
+
 const signupRouter = require('./router/userRouter');
 const expenseRouter = require('./router/expenseRouter');
 const orderRouter = require('./router/orderRouter');
 const premiumRouter = require('./router/premiumRouter');
+const aiRouter = require('./router/aiRouter');
 
 app.use(express.json());
 
@@ -22,6 +25,8 @@ app.use('/expenses', expenseRouter);
 app.use('/orders', orderRouter);
 
 app.use('/premium', premiumRouter);
+
+app.use('/ai', aiRouter);
 
 db.sync({ alter: true })
     .then(()=>{
