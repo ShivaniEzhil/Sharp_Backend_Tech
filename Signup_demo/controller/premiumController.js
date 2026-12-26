@@ -2,6 +2,7 @@ const sequelize = require('../utils/db-connection');
 const { SignUp, Expense } = require('../models');
 //const { QueryTypes } = require('sequelize');
 const { fn, col, literal } = require('sequelize');
+const logger = require('../utils/logger');
 
 const showLeaderBoard = async (req, res) => {
     try {
@@ -35,6 +36,10 @@ const showLeaderBoard = async (req, res) => {
         res.status(200).json({leaderboard: leaderboard});
 
     } catch (error) {
+        logger.error('Error fetching expenses', {
+            message: error.message,
+            stack: error.stack
+        });
         res.status(500).json({message: error.message});
     }
 };

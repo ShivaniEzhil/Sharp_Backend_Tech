@@ -2,6 +2,7 @@ const { sendEmail } = require('../services/emailServices');
 const { SignUp, ForgotPasswordRequest } = require('../models');
 const bcrypt = require('bcrypt');
 const signupModel = require('../models/signup');
+const logger = require('../utils/logger');
 
 const forgotPassword = async (req, res) => {
     try {
@@ -46,7 +47,10 @@ const forgotPassword = async (req, res) => {
         });
 
     } catch (error) {
-        console.log("Forgot password error:", error);
+        logger.error('Error fetching expenses', {
+            message: error.message,
+            stack: error.stack
+        });
 
         res.status(500).json({
             message: "Unable to process your request"
@@ -128,7 +132,10 @@ const resetPasswordPage = async (req, res) => {
         `);
 
     } catch (error) {
-        console.log("Reset password page error:", error);
+        logger.error('Error fetching expenses', {
+            message: error.message,
+            stack: error.stack
+        });
         res.status(500).send("Something went wrong");
     }
 };
@@ -183,7 +190,10 @@ const updatePassword = async (req, res) => {
         });
 
     } catch (error) {
-        console.log("Update password error:", error);
+        logger.error('Error fetching expenses', {
+            message: error.message,
+            stack: error.stack
+        });
 
         res.status(500).json({
             message: "Unable to update password"

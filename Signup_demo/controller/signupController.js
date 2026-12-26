@@ -1,6 +1,7 @@
 const signupModel = require('../models/signup');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
+const logger = require('../utils/logger');
 
 const addSignup = async(req, res) => {
     try {
@@ -14,7 +15,7 @@ const addSignup = async(req, res) => {
             password: hashedPassword
         })
 
-        const token = jwt.sign({ id: signUp.id }, 'mysecretkey', { expiresIn: '1h' });
+        const token = jwt.sign({ id: signUp.id }, process.env.JWT_SECRET, { expiresIn: '1h' });
 
         res.status(201).json({
             message: "created successfully",
@@ -22,6 +23,10 @@ const addSignup = async(req, res) => {
             userId: signUp.id
         })
     } catch (error) {
+        logger.error('Error fetching expenses', {
+            message: error.message,
+            stack: error.stack
+        });
         res.status(500).json({
             message: "User not recorded",
             error: error.message
@@ -46,6 +51,10 @@ const getUserProfile = async (req, res) => {
         });
 
     } catch (error) {
+        logger.error('Error fetching expenses', {
+            message: error.message,
+            stack: error.stack
+        });
         res.status(500).json({
             message: error.message
         });

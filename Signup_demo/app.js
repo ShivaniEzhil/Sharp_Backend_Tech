@@ -1,4 +1,7 @@
 require('dotenv').config();
+const PORT = process.env.PORT || 3000;
+
+const logger = require('./utils/logger');
 
 const express = require('express');
 const app = express();
@@ -32,11 +35,14 @@ app.use('/ai', aiRouter);
 app.use('/password', passwordRouter);
 
 db.sync()
-    .then(()=>{
-        app.listen(3000, (err)=>{
-            console.log("Server is running");
-        })
+    .then(() => {
+        app.listen(PORT, () => {
+            logger.info(`Server is running on port ${PORT}`);
+        });
     })
-    .catch((err)=>{
-        console.log(err)
-    })
+    .catch((error) => {
+        logger.error('Database synchronization failed', {
+            message: error.message,
+            stack: error.stack
+        });
+    });

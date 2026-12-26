@@ -1,4 +1,4 @@
-
+const logger = require('../utils/logger');
 const cashfree = require('../services/cashfreeServices');
 const Order = require('../models/order');
 const SignUp = require('../models/signup');
@@ -41,6 +41,10 @@ const createOrder = async (req, res) => {
         });
 
     } catch (error) {
+        logger.error('Error fetching expenses', {
+            message: error.message,
+            stack: error.stack
+        });
         res.status(500).json({
             message: error.response?.data?.message || error.message
         });
@@ -135,7 +139,10 @@ const verifyPayment = async (req, res) => {
         });
 
     } catch (error) {
-        console.log(error);
+        logger.error('Error fetching expenses', {
+            message: error.message,
+            stack: error.stack
+        });
 
         res.status(500).json({
             message: error.response?.data?.message || error.message

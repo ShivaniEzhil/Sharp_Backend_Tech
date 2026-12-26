@@ -1,6 +1,7 @@
 const Expense = require('../models/expense');
 const SignUp = require('../models/signup');
 const sequelize = require('../utils/db-connection');
+const logger = require('../utils/logger');
 
 const getExpense = async (req, res) => {
     try {
@@ -15,6 +16,10 @@ const getExpense = async (req, res) => {
         });
 
     } catch (error) {
+        logger.error('Error fetching expenses', {
+            message: error.message,
+            stack: error.stack
+        });
         res.status(500).json({
             message: error.message
         });
@@ -44,6 +49,10 @@ const getExpenseById = async (req, res) => {
         });
 
     } catch (error) {
+        logger.error('Error fetching expenses', {
+            message: error.message,
+            stack: error.stack
+        });
         res.status(500).json({
             message: error.message
         });
@@ -82,6 +91,10 @@ const postExpense = async (req, res) => {
         });
 
     } catch (error) {
+        logger.error('Error fetching expenses', {
+            message: error.message,
+            stack: error.stack
+        });
         res.status(500).json({
             message: error.message
         });
@@ -149,6 +162,10 @@ const updateExpense = async (req, res) => {
         });
 
     } catch (error) {
+        logger.error('Error fetching expenses', {
+            message: error.message,
+            stack: error.stack
+        });
         res.status(error.statusCode || 500).json({
             message: error.message
         });
@@ -196,6 +213,10 @@ const deleteExpense = async (req, res) => {
         });
 
     } catch (error) {
+        logger.error('Error fetching expenses', {
+            message: error.message,
+            stack: error.stack
+        });
         res.status(error.statusCode || 500).json({
             message: error.message
         });

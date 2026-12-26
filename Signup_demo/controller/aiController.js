@@ -1,4 +1,5 @@
 const { suggestCategory } = require('../services/geminiServices');
+const logger = require('../utils/logger');
 
 const getCategory = async (req, res) => {
     try {
@@ -34,7 +35,10 @@ const getCategory = async (req, res) => {
         });
 
     } catch (error) {
-        console.log(error);
+        logger.error('Error fetching expenses', {
+            message: error.message,
+            stack: error.stack
+        });
 
         res.status(500).json({
             message: error.message
