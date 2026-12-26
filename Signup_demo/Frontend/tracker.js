@@ -35,6 +35,8 @@ const pageInfo = document.getElementById('pageInfo');
 const totalExpenses = document.getElementById('totalExpenses');
 const expensesPerPageSelect = document.getElementById('expensesPerPageSelect');
 
+const noteInput = document.getElementById('note');
+
 let currentPage = 1;
 
 // Get the saved preference from localStorage
@@ -126,7 +128,7 @@ async function displayExpenses() {
         currentExpenses.forEach((expense) => {
             const li = document.createElement('li');
 
-            li.textContent = `₹ ${expense.expenseAmount} - ${expense.Description} - ${expense.Category}`;
+            li.textContent = `₹ ${expense.expenseAmount} - ${expense.Description} - ${expense.Category} - Note: ${expense.note || 'No note'}`;
 
             const deleteBtn = document.createElement('button');
             deleteBtn.textContent = 'Delete';
@@ -142,6 +144,7 @@ async function displayExpenses() {
                         amountInput.value = '';
                         descriptionInput.value = '';
                         categoryInput.value = '';
+                        noteInput.value = '';
                     }
 
                     await displayExpenses();
@@ -163,6 +166,7 @@ async function displayExpenses() {
                 amountInput.value = expense.expenseAmount;
                 descriptionInput.value = expense.Description;
                 categoryInput.value = expense.Category;
+                noteInput.value = expense.note || '';
             });
 
             li.appendChild(editBtn);
@@ -236,10 +240,13 @@ addButton.addEventListener('click', async (event) => {
         return;
     }
 
+    const note = noteInput.value.trim();
+
     const expenseData = {
         expenseAmount,
         Description,
-        Category
+        Category,
+        note
     };
 
     try {
@@ -256,7 +263,8 @@ addButton.addEventListener('click', async (event) => {
 
         amountInput.value = '';
         descriptionInput.value = '';
-        categoryInput.value = 'personal';
+        categoryInput.value = 'Personal';
+        noteInput.value = '';
 
         displayExpenses();
 
@@ -267,8 +275,6 @@ addButton.addEventListener('click', async (event) => {
 });
 
 displayExpenses();
-
-
 
 membershipPremium.addEventListener('click', async () => {
     try {

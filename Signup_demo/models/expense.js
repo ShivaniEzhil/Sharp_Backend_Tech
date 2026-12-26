@@ -19,6 +19,10 @@ const Expense = sequelize.define('expense', {
     Category:{
         type: DataTypes.STRING,
         allowNull: false
+    },
+    note: {
+        type: DataTypes.STRING,
+        allowNull: true
     }
 })
 

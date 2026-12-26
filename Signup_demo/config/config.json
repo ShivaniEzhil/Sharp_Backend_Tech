@@ -1,0 +1,23 @@
+{
+  "development": {
+    "username": "root",
+    "password": "Shivani@05",
+    "database": "signup",
+    "host": "localhost",
+    "dialect": "mysql"
+  },
+  "test": {
+    "username": "root",
+    "password": "Shivani@05",
+    "database": "signup_test",
+    "host": "localhost",
+    "dialect": "mysql"
+  },
+  "production": {
+    "username": "root",
+    "password": "Shivani@05",
+    "database": "signup",
+    "host": "localhost",
+    "dialect": "mysql"
+  }
+}

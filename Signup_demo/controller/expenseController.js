@@ -53,7 +53,7 @@ const getExpenseById = async (req, res) => {
 
 const postExpense = async (req, res) => {
     try {
-        const { expenseAmount, Description, Category } = req.body;
+        const { expenseAmount, Description, Category, note } = req.body;
 
         await sequelize.transaction(async (transaction) => {
 
@@ -61,6 +61,7 @@ const postExpense = async (req, res) => {
                 expenseAmount,
                 Description,
                 Category,
+                note,
                 signupTableId: req.user.id
             }, { transaction });
 
@@ -90,7 +91,7 @@ const postExpense = async (req, res) => {
 
 const updateExpense = async (req, res) => {
     try {
-        const { expenseAmount, Description, Category } = req.body;
+        const { expenseAmount, Description, Category, note } = req.body;
         const id = req.params.id;
 
         await sequelize.transaction(async (transaction) => {
@@ -137,6 +138,7 @@ const updateExpense = async (req, res) => {
             expense.expenseAmount = expenseAmount;
             expense.Description = Description;
             expense.Category = Category;
+            expense.note = note;
 
             await expense.save({ transaction });
 
