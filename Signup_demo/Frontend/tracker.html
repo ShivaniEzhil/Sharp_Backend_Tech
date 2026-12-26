@@ -22,7 +22,7 @@
         <h2>Expense Leaderboard</h2>
         <ol id="leaderboardList"></ol>
     </div>
-
+  
     <div class="dashboard">
 
         <!-- Left Section -->
@@ -74,18 +74,32 @@
             <!-- Pagination -->
             <div class="pagination">
 
-                <button id="prevPage" disabled>Previous</button>
+                <div class="rows-per-page">
+                    <label for="expensesPerPageSelect">Rows per page:</label>
 
-                <span id="pageInfo">Page 1 of 1</span>
+                    <select id="expensesPerPageSelect">
+                        <option value="5">5</option>
+                        <option value="8">8</option>
+                        <option value="10" selected>10</option>
+                        <option value="20">20</option>
+                        <option value="25">25</option>
+                        <option value="30">30</option>
+                        <option value="40">40</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                </div>
+
+                <span id="pageInfo">0-0 of 0</span>
+
+                <button id="prevPage" disabled>Previous</button>
 
                 <button id="nextPage" disabled>Next</button>
 
             </div>
-
             <p id="totalExpenses"></p>
 
         </div>
-
     </div>
 
     <!-- Premium Expense Report -->

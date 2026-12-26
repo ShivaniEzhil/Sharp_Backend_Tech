@@ -406,6 +406,7 @@ form select:focus {
     align-items: center;
     gap: 15px;
     margin-top: 25px;
+    flex-wrap: wrap;
 }
 
 .pagination button {
@@ -438,4 +439,19 @@ form select:focus {
     margin-top: 15px;
     color: #777;
     font-size: 13px;
+}
+
+.rows-per-page {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+}
+
+#expensesPerPageSelect {
+    padding: 8px 12px;
+    border: 1px solid #dedbea;
+    border-radius: 6px;
+    background: white;
+    cursor: pointer;
 }

@@ -33,9 +33,25 @@ const prevPageBtn = document.getElementById('prevPage');
 const nextPageBtn = document.getElementById('nextPage');
 const pageInfo = document.getElementById('pageInfo');
 const totalExpenses = document.getElementById('totalExpenses');
+const expensesPerPageSelect = document.getElementById('expensesPerPageSelect');
 
 let currentPage = 1;
-const expensesPerPage = 6;
+
+// Get the saved preference from localStorage
+let expensesPerPage = Number(
+    localStorage.getItem('expensesPerPage')
+);
+
+// Allowed page sizes
+const allowedPageSizes = [5, 8, 10, 20, 25, 30, 40, 50, 100];
+
+// If saved value is invalid, use 10
+if (!allowedPageSizes.includes(expensesPerPage)) {
+    expensesPerPage = 10;
+}
+
+// Set the dropdown to the saved value
+expensesPerPageSelect.value = expensesPerPage;
 
 //AI Category
 const descriptionInput = document.getElementById('description');
@@ -87,21 +103,22 @@ async function displayExpenses() {
 
         expenses = response.data.expense;
 
-        // Calculate total number of pages
-        const totalPages = Math.max(1,
+        // Calculate total pages
+        const totalPages = Math.max(
+            1,
             Math.ceil(expenses.length / expensesPerPage)
         );
 
-        // If current page exceeds the available pages
+        // Make sure current page is valid
         if (currentPage > totalPages) {
             currentPage = totalPages;
         }
 
-        // Calculate starting and ending indexes
+        // Calculate indexes
         const startIndex = (currentPage - 1) * expensesPerPage;
         const endIndex = startIndex + expensesPerPage;
 
-        // Get only 10 expenses for the current page
+        // Get expenses for current page
         const currentExpenses = expenses.slice(startIndex, endIndex);
 
         ul.innerHTML = '';
@@ -141,7 +158,6 @@ async function displayExpenses() {
             editBtn.className = 'edit-btn';
 
             editBtn.addEventListener('click', () => {
-
                 editExpenseId = expense.id;
 
                 amountInput.value = expense.expenseAmount;
@@ -154,20 +170,26 @@ async function displayExpenses() {
             ul.appendChild(li);
         });
 
-        // Update pagination information
-        pageInfo.textContent = `Page ${currentPage} of ${totalPages}`;
+        // Display the current range
+        const firstExpense = expenses.length === 0 ? 0 : startIndex + 1;
 
-        // Enable or disable Previous button
+        const lastExpense = Math.min(
+            endIndex,
+            expenses.length
+        );
+
+        pageInfo.textContent =
+            `${firstExpense}-${lastExpense} of ${expenses.length}`;
+
+        // Update pagination buttons
         prevPageBtn.disabled = currentPage === 1;
-
-        // Enable or disable Next button
         nextPageBtn.disabled = currentPage === totalPages;
 
-        // Display total expense count
+        // Display total expenses
         totalExpenses.textContent =
             `Total Expenses: ${expenses.length}`;
 
-        // Refresh premium report if applicable
+        // Refresh premium report
         if (isPremiumUser) {
             renderPremiumReport();
         }
@@ -179,26 +201,26 @@ async function displayExpenses() {
 
 // Previous page
 prevPageBtn.addEventListener('click', () => {
-
     if (currentPage > 1) {
         currentPage--;
         displayExpenses();
     }
-
 });
 
 // Next page
 nextPageBtn.addEventListener('click', () => {
-
-    const totalPages = Math.ceil(
-        expenses.length / expensesPerPage
-    );
-
+    const totalPages = Math.ceil(expenses.length / expensesPerPage);
     if (currentPage < totalPages) {
         currentPage++;
         displayExpenses();
     }
+});
 
+expensesPerPageSelect.addEventListener('change', () => {
+    expensesPerPage = Number(expensesPerPageSelect.value);
+    localStorage.setItem('expensesPerPage', expensesPerPage);
+    currentPage = 1;
+    displayExpenses();
 });
 
 addButton.addEventListener('click', async (event) => {
