@@ -8,6 +8,24 @@ const leaderboardBtn = document.getElementById('leaderboardBtn');
 const leaderboardSection = document.getElementById('leaderboardSection');
 const leaderboardList = document.getElementById('leaderboardList');
 
+const premiumReport = document.getElementById('premiumReport');
+const reportContent = document.getElementById('reportContent');
+const reportLocked = document.getElementById('reportLocked');
+
+const reportFilter = document.getElementById('reportFilter');
+const reportDate = document.getElementById('reportDate');
+
+const reportTableBody = document.getElementById('reportTableBody');
+const monthlyReportBody = document.getElementById('monthlyReportBody');
+
+const downloadReport = document.getElementById('downloadReport');
+const downloadMessage = document.getElementById('downloadMessage');
+
+let isPremiumUser = false;
+
+const reportYear = document.getElementById('reportYear');
+const reportPeriodLabel = document.getElementById('reportPeriodLabel');
+
 const addButton = document.getElementById('addExpense');
 const ul = document.getElementById('expenseList');
 
@@ -109,6 +127,9 @@ async function displayExpenses() {
 
             ul.appendChild(li);
         });
+        if (isPremiumUser) {
+            renderPremiumReport();
+        }
     } catch (error) {
         console.log(error);
     }
@@ -267,16 +288,39 @@ async function checkPremiumStatus() {
     try {
         const response = await axios.get('http://localhost:3000/users/profile');
 
-        if (response.data.user.isPremium) {
+        isPremiumUser = response.data.user.isPremium;
+
+        if (isPremiumUser) {
             premiumMessage.style.display = 'block';
             membershipPremium.style.display = 'none';
+
+            reportLocked.style.display = 'none';
+            reportContent.style.display = 'block';
+
+            downloadReport.disabled = false;
+            downloadMessage.textContent = '';
+
+            renderPremiumReport();
+
         } else {
             premiumMessage.style.display = 'none';
             membershipPremium.style.display = 'block';
+
+            reportLocked.style.display = 'block';
+            reportContent.style.display = 'none';
+
+            downloadReport.disabled = true;
+            downloadMessage.textContent =
+                'Upgrade to Premium to download your report.';
         }
 
     } catch (error) {
         console.log(error.response?.data || error.message);
+
+        isPremiumUser = false;
+        reportLocked.style.display = 'block';
+        reportContent.style.display = 'none';
+        downloadReport.disabled = true;
     }
 }
 checkPremiumStatus();
@@ -307,3 +351,269 @@ leaderboardBtn.addEventListener('click', async()=>{
         alert('Unable to load leaderboard');
     }
 })
+
+// Set today's date as the default report date
+reportDate.value = new Date().toLocaleDateString('en-CA');
+
+function getExpenseDate(expense) {
+    if (!expense.createdAt) {
+        return null;
+    }
+
+    const date = new Date(expense.createdAt);
+
+    if (isNaN(date.getTime())) {
+        return null;
+    }
+
+    return date;
+}
+
+
+// Filter expenses based on daily, weekly or monthly selection
+function getFilteredExpenses() {
+
+    const selectedDate = new Date(reportDate.value + 'T00:00:00');
+
+    if (isNaN(selectedDate.getTime())) {
+        return [];
+    }
+
+    const filter = reportFilter.value;
+
+    return expenses.filter(expense => {
+
+        const expenseDate = getExpenseDate(expense);
+
+        if (!expenseDate) {
+            return false;
+        }
+
+        const sameDay =
+            expenseDate.getFullYear() === selectedDate.getFullYear() &&
+            expenseDate.getMonth() === selectedDate.getMonth() &&
+            expenseDate.getDate() === selectedDate.getDate();
+
+        if (filter === 'daily') {
+            return sameDay;
+        }
+
+        if (filter === 'weekly') {
+
+            const startOfWeek = new Date(selectedDate);
+            const day = startOfWeek.getDay();
+
+            const difference = day === 0 ? 6 : day - 1;
+
+            startOfWeek.setDate(startOfWeek.getDate() - difference);
+            startOfWeek.setHours(0, 0, 0, 0);
+
+            const endOfWeek = new Date(startOfWeek);
+            endOfWeek.setDate(endOfWeek.getDate() + 7);
+
+            return expenseDate >= startOfWeek &&
+                   expenseDate < endOfWeek;
+        }
+
+        if (filter === 'monthly') {
+
+            return expenseDate.getFullYear() === selectedDate.getFullYear() &&
+                   expenseDate.getMonth() === selectedDate.getMonth();
+        }
+
+        return false;
+    });
+}
+
+
+// Display the selected report
+function renderPremiumReport() {
+
+    if (!isPremiumUser) {
+        return;
+    }
+
+    const filteredExpenses = getFilteredExpenses();
+
+    const selectedDate = new Date(reportDate.value + 'T00:00:00');
+
+    if (isNaN(selectedDate.getTime())) {
+        return;
+    }
+
+    reportYear.textContent = selectedDate.getFullYear();
+
+    const filter = reportFilter.value;
+
+    if (filter === 'daily') {
+        reportPeriodLabel.textContent =
+            selectedDate.toLocaleDateString();
+    } else if (filter === 'weekly') {
+        reportPeriodLabel.textContent = 'Weekly Report';
+    } else {
+        reportPeriodLabel.textContent =
+            selectedDate.toLocaleString('default', {
+                month: 'long',
+                year: 'numeric'
+            });
+    }
+
+    reportTableBody.innerHTML = '';
+
+    let totalExpenseAmount = 0;
+
+    filteredExpenses.forEach(expense => {
+
+        const expenseDate = getExpenseDate(expense);
+
+        const amount = Number(expense.expenseAmount) || 0;
+
+        totalExpenseAmount += amount;
+
+        const row = document.createElement('tr');
+
+        const values = [
+            expenseDate.toLocaleDateString(),
+            expense.Description,
+            expense.Category,
+            '₹0.00',
+            `₹${amount.toFixed(2)}`
+        ];
+
+        values.forEach(value => {
+            const td = document.createElement('td');
+            td.textContent = value;
+            row.appendChild(td);
+        });
+
+        reportTableBody.appendChild(row);
+    });
+
+    if (filteredExpenses.length === 0) {
+        reportTableBody.innerHTML = `
+            <tr>
+                <td colspan="5">No transactions found for this period.</td>
+            </tr>
+        `;
+    }
+
+    // Income is zero until income records are connected
+    const totalIncomeAmount = 0;
+    const savings = totalIncomeAmount - totalExpenseAmount;
+
+    document.getElementById('totalIncome').textContent =
+        `₹${totalIncomeAmount.toFixed(2)}`;
+
+    document.getElementById('totalExpense').textContent =
+        `₹${totalExpenseAmount.toFixed(2)}`;
+
+    document.getElementById('totalSavings').textContent =
+        `₹${savings.toFixed(2)}`;
+
+    document.getElementById('tableIncome').textContent =
+        `₹${totalIncomeAmount.toFixed(2)}`;
+
+    document.getElementById('tableExpense').textContent =
+        `₹${totalExpenseAmount.toFixed(2)}`;
+
+    renderMonthlyReport();
+}
+
+
+// Display monthly expense summary for the selected year
+function renderMonthlyReport() {
+
+    monthlyReportBody.innerHTML = '';
+
+    const selectedYear = new Date(
+        reportDate.value + 'T00:00:00'
+    ).getFullYear();
+
+    const monthlyExpenses = {};
+
+    for (let month = 0; month < 12; month++) {
+        monthlyExpenses[month] = 0;
+    }
+
+    expenses.forEach(expense => {
+
+        const date = getExpenseDate(expense);
+
+        if (!date || date.getFullYear() !== selectedYear) {
+            return;
+        }
+
+        monthlyExpenses[date.getMonth()] +=
+            Number(expense.expenseAmount) || 0;
+    });
+
+    Object.keys(monthlyExpenses).forEach(month => {
+
+        const expenseAmount = monthlyExpenses[month];
+
+        const row = document.createElement('tr');
+
+        const monthName = new Date(
+            selectedYear,
+            Number(month)
+        ).toLocaleString('default', {
+            month: 'long'
+        });
+
+        const values = [
+            monthName,
+            '₹0.00',
+            `₹${expenseAmount.toFixed(2)}`,
+            `₹${(-expenseAmount).toFixed(2)}`
+        ];
+
+        values.forEach(value => {
+            const td = document.createElement('td');
+            td.textContent = value;
+            row.appendChild(td);
+        });
+
+        monthlyReportBody.appendChild(row);
+    });
+}
+
+
+// Change report when filter or date changes
+reportFilter.addEventListener('change', renderPremiumReport);
+reportDate.addEventListener('change', renderPremiumReport);
+
+downloadReport.addEventListener('click', () => {
+
+    if (!isPremiumUser) {
+        return;
+    }
+
+    const filteredExpenses = getFilteredExpenses();
+
+    let csv = 'Date,Description,Category,Income,Expense\n';
+
+    filteredExpenses.forEach(expense => {
+
+        const date = getExpenseDate(expense);
+
+        const description = `"${String(expense.Description || '').replace(/"/g, '""')}"`;
+        const category = `"${String(expense.Category || '').replace(/"/g, '""')}"`;
+
+        csv += `${date.toLocaleDateString()},${description},${category},0,${Number(expense.expenseAmount) || 0}\n`;
+    });
+
+    const blob = new Blob([csv], {
+        type: 'text/csv;charset=utf-8;'
+    });
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+
+    link.href = url;
+    link.download = 'Expense_Report.csv';
+
+    link.click();
+
+    URL.revokeObjectURL(url);
+});
