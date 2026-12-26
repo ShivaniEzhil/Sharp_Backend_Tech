@@ -29,6 +29,14 @@ const reportPeriodLabel = document.getElementById('reportPeriodLabel');
 const addButton = document.getElementById('addExpense');
 const ul = document.getElementById('expenseList');
 
+const prevPageBtn = document.getElementById('prevPage');
+const nextPageBtn = document.getElementById('nextPage');
+const pageInfo = document.getElementById('pageInfo');
+const totalExpenses = document.getElementById('totalExpenses');
+
+let currentPage = 1;
+const expensesPerPage = 6;
+
 //AI Category
 const descriptionInput = document.getElementById('description');
 descriptionInput.addEventListener('change', async () => {
@@ -79,9 +87,26 @@ async function displayExpenses() {
 
         expenses = response.data.expense;
 
+        // Calculate total number of pages
+        const totalPages = Math.max(1,
+            Math.ceil(expenses.length / expensesPerPage)
+        );
+
+        // If current page exceeds the available pages
+        if (currentPage > totalPages) {
+            currentPage = totalPages;
+        }
+
+        // Calculate starting and ending indexes
+        const startIndex = (currentPage - 1) * expensesPerPage;
+        const endIndex = startIndex + expensesPerPage;
+
+        // Get only 10 expenses for the current page
+        const currentExpenses = expenses.slice(startIndex, endIndex);
+
         ul.innerHTML = '';
 
-        expenses.forEach((expense) => {
+        currentExpenses.forEach((expense) => {
             const li = document.createElement('li');
 
             li.textContent = `₹ ${expense.expenseAmount} - ${expense.Description} - ${expense.Category}`;
@@ -103,6 +128,7 @@ async function displayExpenses() {
                     }
 
                     await displayExpenses();
+
                 } catch (error) {
                     console.log(error);
                 }
@@ -127,14 +153,53 @@ async function displayExpenses() {
 
             ul.appendChild(li);
         });
+
+        // Update pagination information
+        pageInfo.textContent = `Page ${currentPage} of ${totalPages}`;
+
+        // Enable or disable Previous button
+        prevPageBtn.disabled = currentPage === 1;
+
+        // Enable or disable Next button
+        nextPageBtn.disabled = currentPage === totalPages;
+
+        // Display total expense count
+        totalExpenses.textContent =
+            `Total Expenses: ${expenses.length}`;
+
+        // Refresh premium report if applicable
         if (isPremiumUser) {
             renderPremiumReport();
         }
+
     } catch (error) {
         console.log(error);
     }
 }
 
+// Previous page
+prevPageBtn.addEventListener('click', () => {
+
+    if (currentPage > 1) {
+        currentPage--;
+        displayExpenses();
+    }
+
+});
+
+// Next page
+nextPageBtn.addEventListener('click', () => {
+
+    const totalPages = Math.ceil(
+        expenses.length / expensesPerPage
+    );
+
+    if (currentPage < totalPages) {
+        currentPage++;
+        displayExpenses();
+    }
+
+});
 
 addButton.addEventListener('click', async (event) => {
 
