@@ -8,8 +8,7 @@ apiKey.apiKey = process.env.SEB_API_KEY;
 // Create transactional email API instance
 const emailApi = new SibApiV3Sdk.TransactionalEmailsApi();
 
-const sendEmail = async (userEmail) => {
-
+const sendEmail = async (userEmail, resetUrl) => {
     const email = new SibApiV3Sdk.SendSmtpEmail();
 
     email.sender = {
@@ -17,19 +16,15 @@ const sendEmail = async (userEmail) => {
         email: process.env.SEB_SENDER_EMAIL
     };
 
-    email.to = [
-        {
-            email: userEmail
-        }
-    ];
+    email.to = [{ email: userEmail }];
+    email.subject = "Expense Tracker - Reset Password";
 
-    email.subject = "Forgot Password - Expense Tracker";
+    email.textContent = `Hello! You requested to reset your password. Click the link below to reset it: 
+                            ${resetUrl}
 
-    email.textContent =
-        "Hello! This is a test email from Expense Tracker. Your forgot password request was received.";
+                        If you did not request this, please ignore this email.`;
 
     const response = await emailApi.sendTransacEmail(email);
-
     return response;
 };
 
